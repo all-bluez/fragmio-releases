@@ -20,10 +20,12 @@ const hub = (c.hubUrl || 'https://allbluez-hub.vercel.app').replace(/\/+$/, '')
 const installer = isVersion(version) && c.installerUrl ? c.installerUrl.replace(/\{v\}/g, version) : ''
 
 export const site = {
-  // The switches in Admin → Apps → Fragmio. Until the hub answers: pricing only once a stable version is out,
-  // invite-only (the access form) during alpha and beta, support and downloads on.
+  // The switches in Admin → Apps → Fragmio. Until the hub answers: invite-only (the access form) during alpha and beta,
+  // support and downloads on.
+  // Pricing (prices, Free vs Pro, the PRO tags) never shows during alpha or beta. From the first stable release it shows
+  // by itself, unless you switch "pricing" off in the admin (for example during free months after launch).
   get showPricing(): boolean {
-    return hubData()?.switches.pricing ?? channel === 'stable'
+    return channel === 'stable' && hubData()?.switches.pricing !== false
   },
   get invite(): boolean {
     return hubData()?.switches.invite ?? channel !== 'stable'

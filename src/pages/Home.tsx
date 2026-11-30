@@ -514,7 +514,13 @@ export function Home(): JSX.Element {
                 <li>Loop a clip while you work on it</li>
                 <li>Zoom from the whole video to single frames</li>
                 <li>
-                  Unlimited clips on the timeline <Pro />
+                  {site.showPricing ? (
+                    <>
+                      3 clips at a time free; unlimited <Pro />
+                    </>
+                  ) : (
+                    'Unlimited clips on the timeline'
+                  )}
                 </li>
               </ul>
             </div>{' '}
@@ -577,7 +583,9 @@ export function Home(): JSX.Element {
               </ul>
             </div>{' '}
             <div className="af">
-              <h3>Auto clips</h3>
+              <h3>
+                Auto clips <Pro />
+              </h3>
               <ul>
                 <li>Gaming and Talking modes</li>
                 <li>Clip length 15–30, 30–60 or 60–90 s</li>
@@ -585,15 +593,7 @@ export function Home(): JSX.Element {
                 <li>Captions added from what was heard</li>
                 <li>Review list with score, reason and preview</li>
                 <li>Find more, never the same moment twice</li>
-                <li>
-                  {site.showPricing ? (
-                    <>
-                      3 a day free; up to 20 at a time <Pro />
-                    </>
-                  ) : (
-                    'Up to 20 at a time'
-                  )}
-                </li>
+                <li>Up to 20 at a time</li>
               </ul>
             </div>{' '}
             <div className="af">
@@ -781,7 +781,7 @@ export function Home(): JSX.Element {
                 {site.showPricing && (
                   <tr>
                     <th scope="row">Price</th>
-                    <td className="cmp-us">From ₹99, or once for life</td>
+                    <td className="cmp-us">Free, or Pro from ₹49 (once for life ₹499)</td>
                     <td>Monthly subscriptions, often in dollars</td>
                   </tr>
                 )}
@@ -798,7 +798,6 @@ export function Home(): JSX.Element {
             <div className="center">
               <h2>Simple prices. No auto-renew.</h2>
               <p>Pay once for the time you need. Nothing renews by itself, and Fragmio keeps working offline the whole time.</p>{' '}
-              {!site.stable && <p className="beta-note">During the beta, everything is free. These prices start with Fragmio 2.0.</p>}
             </div>{' '}
             <div className="plans">
               {' '}
@@ -807,11 +806,12 @@ export function Home(): JSX.Element {
                 <div className="pr">₹0</div>
                 <p className="per">forever</p>
                 <ul>
-                  <li>All framing, text, templates, cards, outros and music</li>
-                  <li>Captions you type, paste or import</li>
-                  <li>3 clips per project</li>
-                  <li>3 Auto clips a day</li>
-                  <li>Export up to 1080p</li>
+                  <li>All layouts, framing, backgrounds, text, templates, frames and music</li>
+                  <li>Captions you type, paste, import or tap to time</li>
+                  <li>3 clips at a time: export them, then make 3 more</li>
+                  <li>Export up to 1080p, with your graphics card</li>
+                  <li>Save up to 3 of your own styles and templates</li>
+                  <li>No watermark, ever</li>
                 </ul>
                 <a className="btn ghost" href="/download">
                   Download
@@ -821,34 +821,34 @@ export function Home(): JSX.Element {
                 slug="fragmio-pro-1m"
                 className="plan"
                 buttonClass="btn ghost"
-                fallback={{ name: '1 month', price: '₹99', per: '₹99 a month', badge: '' }}
+                fallback={{ name: '1 month', price: '₹49', per: '₹49 a month', badge: '' }}
               />{' '}
               <PlanCard
                 slug="fragmio-pro-3m"
                 className="plan"
                 buttonClass="btn ghost"
-                fallback={{ name: '3 months', price: '₹249', per: '₹83 a month', badge: 'Save 16%' }}
+                fallback={{ name: '3 months', price: '₹99', per: '₹33 a month', badge: 'Save 33%' }}
               />{' '}
               <PlanCard
                 slug="fragmio-pro-6m"
                 className="plan pop"
                 buttonClass="btn"
-                fallback={{ name: '6 months', price: '₹449', per: '₹75 a month', badge: 'Most popular · Save 24%' }}
+                fallback={{ name: '6 months', price: '₹179', per: '₹30 a month', badge: 'Save 39%' }}
               />{' '}
               <PlanCard
                 slug="fragmio-pro-life"
                 className="plan"
                 buttonClass="btn ghost"
-                fallback={{ name: 'Lifetime', price: '₹1,499', per: 'pay once, use forever', badge: 'Best value' }}
+                fallback={{ name: 'Lifetime', price: '₹499', per: 'pay once, every future update', badge: 'Best value' }}
               />{' '}
             </div>{' '}
             <div className="pro-all">
               <h3>Every Pro plan includes</h3>
               <ul>
-                <li>Auto clips: up to 20 at a time, no daily limit</li>
-                <li>AI captions and auto-sync, offline</li>
+                <li>Auto clips: AI finds the best moments, up to 20 at a time</li>
+                <li>AI captions and auto-sync, offline, in English, Hindi and Hinglish</li>
                 <li>4K export</li>
-                <li>Unlimited clips</li>
+                <li>Unlimited clips on the timeline and in one export</li>
                 <li>Unlimited saved styles, templates, frames and outros</li>
                 <li>Use on 1 PC, move it any time by activating on another</li>
                 <li>Needs internet once to activate</li>
@@ -927,7 +927,7 @@ export function Home(): JSX.Element {
               <summary>Is Fragmio free?</summary>
               {site.showPricing ? (
                 <p>
-                  Yes. The free version has everything you need to make clips. Pro adds AI captions, 4K export, unlimited clips and more Auto clips.{' '}
+                  Yes. The free version makes real clips with no watermark, 3 at a time. Pro adds Auto clips, AI captions, 4K export and unlimited clips.{' '}
                   <a href="/#pricing">See the prices</a>.
                 </p>
               ) : (
@@ -938,7 +938,7 @@ export function Home(): JSX.Element {
               <details>
                 <summary>What happens after the beta?</summary>
                 <p>
-                  Fragmio stays free to download and use. The features marked PRO in the app (like AI captions, 4K export and more Auto clips) become part of Fragmio Pro, a
+                  Fragmio stays free to download and use. The features marked PRO in the app (like Auto clips, AI captions and 4K export) become part of Fragmio Pro, a
                   one-time payment with no subscription. Your projects and clips stay yours, and beta testers get an email before anything changes.
                 </p>
               </details>
@@ -955,7 +955,7 @@ export function Home(): JSX.Element {
               <details>
                 <summary>What is in Pro?</summary>
                 <p>
-                  4K export, unlimited clips, AI captions, auto-sync, more Auto clips and more saved styles. <a href={site.buyProUrl}>Buy Pro</a>.
+                  Auto clips, AI captions and auto-sync, 4K export, unlimited clips (free makes 3 at a time) and unlimited saved styles. It's a one-time payment that never renews. <a href={site.buyProUrl}>Buy Pro</a>.
                 </p>
               </details>
             )}{' '}
