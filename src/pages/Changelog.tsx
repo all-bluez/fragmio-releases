@@ -11,6 +11,7 @@ const title = (r: Release): string => {
   const t = r.name
     .replace(/^Fragmio\s*/i, '')
     .replace(/^v(?=\d)/i, '')
+    .replace(/\s*\b(beta|alpha)\s*$/i, '')
     .trim()
   return t && t !== r.version ? t : ''
 }

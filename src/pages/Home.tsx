@@ -934,6 +934,15 @@ export function Home(): JSX.Element {
                 <p>Yes. Everything in Fragmio is free during the beta.</p>
               )}
             </details>{' '}
+            {!site.stable && (
+              <details>
+                <summary>What happens after the beta?</summary>
+                <p>
+                  Fragmio stays free to download and use. The features marked PRO in the app (like AI captions, 4K export and more Auto clips) become part of Fragmio Pro, a
+                  one-time payment with no subscription. Your projects and clips stay yours, and beta testers get an email before anything changes.
+                </p>
+              </details>
+            )}{' '}
             <details>
               <summary>Does it work without the internet?</summary>
               <p>Yes. Fragmio only connects when you click Help → Check for updates, and then it only reads a small version file.</p>
@@ -952,7 +961,7 @@ export function Home(): JSX.Element {
             )}{' '}
             <details>
               <summary>Which videos can I use?</summary>
-              <p>MP4 videos from your camera, phone, screen recorder or streaming software, up to 4K.</p>
+              <p>MP4 and MKV videos from your camera, phone, screen recorder or streaming software (like OBS), up to 4K.</p>
             </details>{' '}
             <details>
               <summary>Windows says "Windows protected your PC". Is it safe?</summary>

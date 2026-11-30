@@ -11,7 +11,8 @@ module.exports = async function handler(req, res) {
     if (!r.ok) throw new Error("GitHub said " + r.status);
     const list = await r.json();
     const releases = list
-      .filter((x) => !x.draft)
+      // Only app versions (1.19.2, v1.20.0…), not the releases that hold the AI model files.
+      .filter((x) => !x.draft && /^v?\d+\.\d+/i.test(String(x.tag_name || "")))
       .map((x) => ({
         version: String(x.tag_name || "").replace(/^v/i, ""),
         name: x.name || "",

@@ -175,6 +175,7 @@ export function Layout({ children }: { children: ReactNode }): JSX.Element {
             <div>
               <h4>ZAK</h4>
               {site.showSupport && <a href="/support">Support the maker</a>}
+              <a href={hubData()?.owner.email ? `mailto:${hubData()!.owner.email}` : `${site.hubUrl}/contact`}>Contact</a>
               <a href={site.hubUrl}>More apps by allbluez.</a>
               <a href="https://github.com/zeeshan-ahmad-khan" target="_blank" rel="noopener">
                 GitHub
