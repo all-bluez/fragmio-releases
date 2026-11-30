@@ -4,7 +4,20 @@
 import { useEffect, useState } from 'react'
 
 export type HubPage = { path: string; title: string; description?: string; updated?: string; footer?: boolean; body: string }
-export type HubProduct = { slug: string; name: string; price_paise: number; months: number | null; badge?: string; active?: boolean }
+export type HubProduct = {
+  slug: string
+  name: string
+  kind?: string
+  price_paise: number
+  months: number | null
+  badge?: string
+  active?: boolean
+  features?: string[]
+  // An offer (Admin → Products): a crossed-out price and a line like "Launch offer", while it lasts.
+  was_paise?: number | null
+  offer?: string
+  offer_until?: string | null
+}
 export type HubApp = {
   // Logos and icons uploaded in Admin → Apps → Fragmio (addresses of the files).
   assets?: { mark?: string; logo?: string }

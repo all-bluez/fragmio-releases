@@ -2,7 +2,7 @@
 import { useRef, type JSX } from 'react'
 import { AccessForm } from '../components/AccessForm'
 import { AllbluezLogo, FragmioMark } from '../components/Logos'
-import { PlanCard } from '../components/Plans'
+import { PlanCard, PlanList, PriceLine, ProIncludes } from '../components/Plans'
 import { AppShot, AutoClipsDemo, BeforeAfter, BeforeAfterPoints, CaptionDemo, HeroWords, TryFrame, TryTemplates, TypePicker, useReveal } from '../home/Demos'
 import { usePageMeta } from '../router'
 import { site } from '../site'
@@ -85,8 +85,7 @@ export function Home(): JSX.Element {
           <span>GPU export</span>
           <span>Up to 4K</span>
         </div>{' '}
-        <TypePicker />{' '}
-        <AppShot />{' '}
+        <TypePicker /> <AppShot />{' '}
       </section>{' '}
       <section className="reveal plat w">
         <h2>Export once, sized for every app</h2>
@@ -781,7 +780,9 @@ export function Home(): JSX.Element {
                 {site.showPricing && (
                   <tr>
                     <th scope="row">Price</th>
-                    <td className="cmp-us">Free, or Pro from ₹49 (once for life ₹499)</td>
+                    <td className="cmp-us">
+                      <PriceLine fallback="Free, or Pro from ₹49 (once for life ₹499)" />
+                    </td>
                     <td>Monthly subscriptions, often in dollars</td>
                   </tr>
                 )}
@@ -817,42 +818,48 @@ export function Home(): JSX.Element {
                   Download
                 </a>
               </div>{' '}
-              <PlanCard
-                slug="fragmio-pro-1m"
-                className="plan"
-                buttonClass="btn ghost"
-                fallback={{ name: '1 month', price: '₹49', per: '₹49 a month', badge: '' }}
-              />{' '}
-              <PlanCard
-                slug="fragmio-pro-3m"
-                className="plan"
-                buttonClass="btn ghost"
-                fallback={{ name: '3 months', price: '₹99', per: '₹33 a month', badge: 'Save 33%' }}
-              />{' '}
-              <PlanCard
-                slug="fragmio-pro-6m"
-                className="plan pop"
-                buttonClass="btn"
-                fallback={{ name: '6 months', price: '₹179', per: '₹30 a month', badge: 'Save 39%' }}
-              />{' '}
-              <PlanCard
-                slug="fragmio-pro-life"
-                className="plan"
-                buttonClass="btn ghost"
-                fallback={{ name: 'Lifetime', price: '₹499', per: 'pay once, every future update', badge: 'Best value' }}
-              />{' '}
+              <PlanList>
+                <>
+                  <PlanCard
+                    slug="fragmio-pro-1m"
+                    className="plan"
+                    buttonClass="btn ghost"
+                    fallback={{ name: '1 month', price: '₹49', per: '₹49 a month', badge: '' }}
+                  />{' '}
+                  <PlanCard
+                    slug="fragmio-pro-3m"
+                    className="plan"
+                    buttonClass="btn ghost"
+                    fallback={{ name: '3 months', price: '₹99', per: '₹33 a month', badge: 'Save 33%' }}
+                  />{' '}
+                  <PlanCard
+                    slug="fragmio-pro-6m"
+                    className="plan pop"
+                    buttonClass="btn"
+                    fallback={{ name: '6 months', price: '₹179', per: '₹30 a month', badge: 'Save 39%' }}
+                  />{' '}
+                  <PlanCard
+                    slug="fragmio-pro-life"
+                    className="plan"
+                    buttonClass="btn ghost"
+                    fallback={{ name: 'Lifetime', price: '₹499', per: 'pay once, every future update', badge: 'Best value' }}
+                  />{' '}
+                </>
+              </PlanList>{' '}
             </div>{' '}
             <div className="pro-all">
               <h3>Every Pro plan includes</h3>
-              <ul>
-                <li>Auto clips: AI finds the best moments, up to 20 at a time</li>
-                <li>AI captions and auto-sync, offline, in English, Hindi and Hinglish</li>
-                <li>4K export</li>
-                <li>Unlimited clips on the timeline and in one export</li>
-                <li>Unlimited saved styles, templates, frames and outros</li>
-                <li>Use on 1 PC, move it any time by activating on another</li>
-                <li>Needs internet once to activate</li>
-              </ul>
+              <ProIncludes
+                fallback={[
+                  'Auto clips: AI finds the best moments, up to 20 at a time',
+                  'AI captions and auto-sync, offline, in English, Hindi and Hinglish',
+                  '4K export',
+                  'Unlimited clips on the timeline and in one export',
+                  'Unlimited saved styles, templates, frames and outros',
+                  'Use on 1 PC, move it any time by activating on another',
+                  'Needs internet once to activate'
+                ]}
+              />
             </div>{' '}
             <p className="center muted small">
               Prices in Indian rupees. Payments are handled securely by{' '}
@@ -938,8 +945,8 @@ export function Home(): JSX.Element {
               <details>
                 <summary>What happens after the beta?</summary>
                 <p>
-                  Fragmio stays free to download and use. The features marked PRO in the app (like Auto clips, AI captions and 4K export) become part of Fragmio Pro, a
-                  one-time payment with no subscription. Your projects and clips stay yours, and beta testers get an email before anything changes.
+                  Fragmio stays free to download and use. The features marked PRO in the app (like Auto clips, AI captions and 4K export) become part of Fragmio
+                  Pro, a one-time payment with no subscription. Your projects and clips stay yours, and beta testers get an email before anything changes.
                 </p>
               </details>
             )}{' '}
@@ -955,7 +962,8 @@ export function Home(): JSX.Element {
               <details>
                 <summary>What is in Pro?</summary>
                 <p>
-                  Auto clips, AI captions and auto-sync, 4K export, unlimited clips (free makes 3 at a time) and unlimited saved styles. It's a one-time payment that never renews. <a href={site.buyProUrl}>Buy Pro</a>.
+                  Auto clips, AI captions and auto-sync, 4K export, unlimited clips (free makes 3 at a time) and unlimited saved styles. It's a one-time payment
+                  that never renews. <a href={site.buyProUrl}>Buy Pro</a>.
                 </p>
               </details>
             )}{' '}
