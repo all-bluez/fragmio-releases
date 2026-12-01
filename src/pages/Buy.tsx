@@ -163,12 +163,33 @@ export function Buy(): JSX.Element {
 
   // Not on sale (yet): the beta, pricing switched off, or Fragmio's Razorpay account not set up.
   const closed = !site.stable
-    ? 'Fragmio is free during the beta, so there’s nothing to buy yet.'
+    ? 'Fragmio is free during the beta. Everything in it is yours to use, with nothing to buy.'
     : !site.showPricing || !site.selling
       ? 'Fragmio Pro isn’t on sale just yet. Please check back soon.'
       : !plans.length
         ? 'Pro plans are coming soon.'
         : ''
+
+  // While Pro isn't on sale (the beta, or before Fragmio's payments are set up), the page says only that: no prices,
+  // no payment details, nothing about buying.
+  if (closed && !paid)
+    return (
+      <section className="page w buy">
+        <h1>Fragmio Pro</h1>
+        <div className="panel buy-closed">
+          {!ready && !hubData() ? (
+            <p className="muted">Loading…</p>
+          ) : (
+            <>
+              <p className="lead">{closed}</p>
+              <a className="btn" href={site.stable ? '/download' : site.invite ? '/download#access' : '/download'}>
+                {site.stable || !site.invite ? 'Download Fragmio free' : 'Get beta access'}
+              </a>
+            </>
+          )}
+        </div>
+      </section>
+    )
 
   return (
     <section className="page w buy">
@@ -188,15 +209,6 @@ export function Buy(): JSX.Element {
               <a className="btn ghost" href="/download">
                 Download Fragmio
               </a>
-            </div>
-          ) : closed ? (
-            <div>
-              <p>{closed}</p>
-              <p>
-                <a className="btn" href={site.stable ? '/download' : '/download#access'}>
-                  {site.stable ? 'Download Fragmio free' : 'Get beta access'}
-                </a>
-              </p>
             </div>
           ) : (
             <form className="fb-form" noValidate onSubmit={(e) => void submit(e)}>
@@ -243,7 +255,7 @@ export function Buy(): JSX.Element {
           <Facts />
         </div>
         <div className="stack">
-          {chosen && (chosen.features ?? []).length > 0 && !paid && !closed && (
+          {chosen && (chosen.features ?? []).length > 0 && !paid && (
             <div className="panel">
               <h2 style={{ fontSize: '18px' }}>Included</h2>
               <ul className="buy-feats">
@@ -253,9 +265,11 @@ export function Buy(): JSX.Element {
               </ul>
             </div>
           )}
-          <div className="note">
-            Try first: Fragmio is free to <a href="/download">download</a> and use, so you can check it works on your PC before buying.
-          </div>
+          {!paid && (
+            <p className="muted small">
+              Try it first: Fragmio is free to <a href="/download">download</a> and use, so you can check it works on your PC before buying.
+            </p>
+          )}
         </div>
       </div>
     </section>
