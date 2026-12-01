@@ -24,7 +24,7 @@ export type HubApp = {
   pages: HubPage[]
   switches: { pricing?: boolean; invite?: boolean; support?: boolean; downloads?: boolean }
   products: HubProduct[]
-  owner: { name?: string; studio?: string; email?: string; phone?: string; address?: string }
+  owner: { name?: string; initials?: string; studio?: string; email?: string; phone?: string; address?: string; location?: string; github?: string; linkedin?: string; youtube?: string }
   hub: { url?: string }
   // True once Fragmio's own Razorpay keys are set (in the hub's Vercel settings): the Buy page then takes payments.
   selling?: boolean

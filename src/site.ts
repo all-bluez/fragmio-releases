@@ -67,7 +67,10 @@ export const site = {
     return hubData()?.portfolio || linkOf(addresses()?.portfolio) || hubLink()
   },
   feedbackFormUrl: c.feedbackFormUrl ?? '',
-  youtubeChannel: c.youtubeChannel ?? '',
+  // Your YouTube (Admin → Profile); config.js only until the hub first answers.
+  get youtubeChannel(): string {
+    return hubData()?.owner.youtube || c.youtubeChannel || ''
+  },
   tutorials: c.tutorials ?? []
 }
 

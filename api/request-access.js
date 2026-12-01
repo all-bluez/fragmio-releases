@@ -53,7 +53,7 @@ function codeEmail(code, expires) {
     "Found a bug or have an idea? Just reply to this email.",
     "",
     "Thanks for testing,",
-    "ZAK, allbluez.",
+    `${tpl.sign()}, allbluez.`,
   ].join("\n");
   const { colors: c } = tpl;
   const step = (n, html) => `<tr><td valign="top" style="padding:0 12px 12px 0"><span style="display:inline-block;width:26px;height:26px;line-height:26px;border-radius:99px;background:${c.SOFT};color:${c.BERRY};font-weight:800;font-size:13px;text-align:center">${n}</span></td><td class="ink" style="padding:2px 0 12px;color:${c.INK}">${html}</td></tr>`;
@@ -77,7 +77,7 @@ ${step(3, "<b>Paste your code</b> when it asks. You only do this once.")}
 <hr style="border:0;border-top:1px solid ${c.LINE};margin:8px 0 18px">
 ${tpl.p(`Download not starting? <a href="${tpl.esc(github)}" style="color:${c.BERRY}">Get it from GitHub</a>.${until ? " " + tpl.esc(until) : ""}`, "font-size:13.5px")}
 ${tpl.p("Found a bug or have an idea? Just reply to this email: it comes straight to me.", "font-size:13.5px")}
-<p class="ink" style="margin:18px 0 0;color:${c.INK}">Thanks for testing,<br><b>ZAK</b>, allbluez.</p>`,
+<p class="ink" style="margin:18px 0 0;color:${c.INK}">Thanks for testing,<br><b>${tpl.esc(tpl.sign())}</b>, allbluez.</p>`,
   });
   return { subject: "Your Fragmio beta invite code", text, html };
 }
@@ -150,6 +150,7 @@ module.exports = async function handler(req, res) {
     step = "sending the email (check GMAIL_USER and GMAIL_APP_PASSWORD)";
     // From Fragmio's own address (Admin → Apps → Fragmio); replies go to Settings → Email (empty = your inbox).
     tpl.useSite(await sites.link("app", "fragmio"));
+    tpl.useSign(await sites.signature());
     const from = await sites.sender("fragmio");
     const m = codeEmail(row.code, row.expires);
     await mail.send({ to: email, subject: m.subject, text: m.text, html: m.html, fromName: "Fragmio", fromAddress: from.from, replyTo: from.replyTo || mail.ownerInbox() || undefined });

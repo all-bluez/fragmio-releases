@@ -103,6 +103,7 @@ module.exports = async function handler(req, res) {
     const first = message.replace(/\s+/g, " ").slice(0, 60);
     try {
       tpl.useSite(await sites.link("app", "fragmio"));
+      tpl.useSign(await sites.signature());
       const from = await sites.sender("fragmio");
       await mail.send({
         to: owner,

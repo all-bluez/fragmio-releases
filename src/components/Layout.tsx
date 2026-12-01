@@ -174,13 +174,15 @@ export function Layout({ children }: { children: ReactNode }): JSX.Element {
               )}
             </div>
             <div>
-              <h4>ZAK</h4>
+              <h4>{hubData()?.owner.initials || 'ZAK'}</h4>
               {site.showSupport && <a href="/support">Support the maker</a>}
               <a href={footerPages.some((p) => p.path === 'contact') ? '/contact' : hubData()?.owner.email ? `mailto:${hubData()!.owner.email}` : '/feedback'}>Contact</a>
               <a href={site.hubUrl}>More apps by allbluez.</a>
-              <a href="https://github.com/zeeshan-ahmad-khan" target="_blank" rel="noopener">
-                GitHub
-              </a>
+              {hubData()?.owner.github && (
+                <a href={hubData()!.owner.github} target="_blank" rel="noopener">
+                  GitHub
+                </a>
+              )}
               <a href={site.portfolioUrl} target="_blank" rel="noopener">
                 Resume
               </a>
@@ -197,7 +199,7 @@ export function Layout({ children }: { children: ReactNode }): JSX.Element {
               </a>
             </span>
             <span>
-              Made with <span className="heart">♥</span> by <a href={site.showSupport ? '/support' : site.portfolioUrl}>ZAK</a>
+              Made with <span className="heart">♥</span> by <a href={site.showSupport ? '/support' : site.portfolioUrl}>{hubData()?.owner.initials || 'ZAK'}</a>
             </span>
           </div>
         </div>

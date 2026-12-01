@@ -3,6 +3,7 @@
 //   Settings → Email            the hub's sender address and where replies go
 //   Apps → each app             the app's website (Main and Fallback) and the address its own emails come from
 //   Portfolio                   the portfolio's website (Main and Fallback)
+//   Profile                     your initials and studio, for how emails sign off
 // Order everywhere: what you set in the admin → the old Vercel setting, if there is one → the built-in .vercel.app address.
 // Read at most once a minute per server. If the database can't be reached, the last answer (or the built-in) is used,
 // so nothing ever breaks because of an empty box or a database hiccup.
@@ -41,12 +42,12 @@ async function read() {
   if (db.ready()) {
     try {
       const [rows, apps] = await Promise.all([
-        db.select("settings", "key=in.(sites,email,portfolio)&select=key,value"),
+        db.select("settings", "key=in.(sites,email,portfolio,profile)&select=key,value"),
         // "*" so this keeps working before the new columns are added (supabase/sites.sql).
         db.select("apps", "select=*"),
       ]);
       const v = (k) => (rows.find((r) => r.key === k) || {}).value || {};
-      next = { sites: v("sites"), email: v("email"), portfolio: v("portfolio"), apps: Array.isArray(apps) ? apps : [] };
+      next = { sites: v("sites"), email: v("email"), portfolio: v("portfolio"), profile: v("profile"), apps: Array.isArray(apps) ? apps : [] };
     } catch (e) {
       console.error("site addresses failed:", e.message);
     }
@@ -55,7 +56,7 @@ async function read() {
     cached = next;
     at = Date.now();
   }
-  return cached || { sites: {}, email: {}, portfolio: {}, apps: [] };
+  return cached || { sites: {}, email: {}, portfolio: {}, profile: {}, apps: [] };
 }
 
 /** { main, fallback }: an empty main uses the fallback, an empty fallback uses the built-in (or the main). */
@@ -121,4 +122,12 @@ async function forApps(slug) {
   };
 }
 
-module.exports = { all, link, sender, forApps, https, mailbox, BUILT_IN };
+/** How emails sign off: your initials and studio from Admin → Profile (e.g. "ZAK", "AllBlueZ"). */
+async function signature() {
+  const p = (await read()).profile || {};
+  const name = String(p.name || "").trim();
+  const initials = String(p.initials || "").trim() || name.split(/\s+/).filter(Boolean).map((w) => w[0].toUpperCase()).join("") || "ZAK";
+  return { initials: initials.slice(0, 6), studio: String(p.studio || "").trim() || "AllBlueZ", name };
+}
+
+module.exports = { all, link, sender, forApps, signature, https, mailbox, BUILT_IN };

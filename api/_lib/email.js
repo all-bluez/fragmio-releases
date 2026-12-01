@@ -14,6 +14,12 @@ const useSite = (url) => {
   if (/^https:\/\//i.test(String(url || ""))) SITE = String(url).replace(/\/+$/, "");
 };
 const site = () => SITE;
+// How emails sign off: your initials from Admin → Profile (useSign), "ZAK" until then.
+let SIGN = "ZAK";
+const useSign = (s) => {
+  if (s && s.initials) SIGN = String(s.initials);
+};
+const sign = () => SIGN;
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /** A big, rounded button (works in Outlook too). */
@@ -63,7 +69,7 @@ function layout({ title, preheader, body, footer }) {
       ${body}
     </td></tr>
     <tr><td class="muted" style="padding:20px 8px 0;font-family:Segoe UI,Helvetica,Arial,sans-serif;font-size:12.5px;line-height:1.6;color:${MUTED};text-align:center">
-      ${footer || `Fragmio turns one long video into many short clips, on your own PC.<br><a href="${site()}" style="color:${MUTED}">${esc(site().replace(/^https?:\/\//, ""))}</a> · made by ZAK, allbluez.`}
+      ${footer || `Fragmio turns one long video into many short clips, on your own PC.<br><a href="${site()}" style="color:${MUTED}">${esc(site().replace(/^https?:\/\//, ""))}</a> · made by ${esc(SIGN)}, allbluez.`}
     </td></tr>
   </table>
 </td></tr></table>
@@ -73,4 +79,4 @@ function layout({ title, preheader, body, footer }) {
 const h1 = (text) => `<h1 class="ink h1" style="margin:0 0 10px;font-size:25px;line-height:1.25;font-weight:800;color:${INK}">${esc(text)}</h1>`;
 const p = (html, extra = "") => `<p class="muted" style="margin:0 0 16px;color:${MUTED};${extra}">${html}</p>`;
 
-module.exports = { layout, button, pill, h1, p, esc, site, useSite, colors: { BERRY, VIOLET, INK, MUTED, LINE, SOFT } };
+module.exports = { layout, button, pill, h1, p, esc, site, useSite, sign, useSign, colors: { BERRY, VIOLET, INK, MUTED, LINE, SOFT } };

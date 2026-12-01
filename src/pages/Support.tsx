@@ -3,6 +3,7 @@
 import type { JSX } from 'react'
 import { usePageMeta } from '../router'
 import { site } from '../site'
+import { hubData } from '../hub'
 
 export function Support(): JSX.Element {
   usePageMeta('Support Fragmio', 'Ways to support the maker of Fragmio.')
@@ -10,7 +11,7 @@ export function Support(): JSX.Element {
   return (
     <section className="page w">
       <h1>Support Fragmio</h1>
-      <p className="lead">Hi, I&apos;m ZAK. I build Fragmio on my own. If it saves you time, here&apos;s how you can help me keep it going and make it better.</p>
+      <p className="lead">Hi, I&apos;m {hubData()?.owner.initials || 'ZAK'}. I build Fragmio on my own. If it saves you time, here&apos;s how you can help me keep it going and make it better.</p>
       <div className="two">
         {tips && (
           <div className="panel support-pay">
