@@ -117,7 +117,7 @@ export function ProIncludes({ fallback }: { fallback: string[] }): JSX.Element {
   )
 }
 
-/** "Free, or Pro from ₹49 (once for life ₹499)", from the plans on sale. */
+/** "Free, or Pro from ₹… (once for life ₹…)", from the plans on sale in Admin → Products. */
 export function PriceLine({ fallback }: { fallback: string }): JSX.Element {
   useHubApp()
   const list = livePlans()

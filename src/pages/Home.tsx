@@ -2,7 +2,7 @@
 import { useRef, type JSX } from 'react'
 import { AccessForm } from '../components/AccessForm'
 import { AllbluezLogo, FragmioMark } from '../components/Logos'
-import { PlanCard, PlanList, PriceLine, ProIncludes } from '../components/Plans'
+import { PlanList, PriceLine, ProIncludes } from '../components/Plans'
 import { AppShot, AutoClipsDemo, BeforeAfter, BeforeAfterPoints, CaptionDemo, HeroWords, TryFrame, TryTemplates, TypePicker, useReveal } from '../home/Demos'
 import { usePageMeta } from '../router'
 import { site } from '../site'
@@ -781,7 +781,7 @@ export function Home(): JSX.Element {
                   <tr>
                     <th scope="row">Price</th>
                     <td className="cmp-us">
-                      <PriceLine fallback="Free, or Pro from ₹49 (once for life ₹499)" />
+                      <PriceLine fallback="Free, or Pro for a one-time price" />
                     </td>
                     <td>Monthly subscriptions, often in dollars</td>
                   </tr>
@@ -818,48 +818,14 @@ export function Home(): JSX.Element {
                   Download
                 </a>
               </div>{' '}
+              {/* Plans, prices, badges and offers: Admin → Products (nothing typed here, so nothing to keep in step). */}
               <PlanList>
-                <>
-                  <PlanCard
-                    slug="fragmio-pro-1m"
-                    className="plan"
-                    buttonClass="btn ghost"
-                    fallback={{ name: '1 month', price: '₹49', per: '₹49 a month', badge: '' }}
-                  />{' '}
-                  <PlanCard
-                    slug="fragmio-pro-3m"
-                    className="plan"
-                    buttonClass="btn ghost"
-                    fallback={{ name: '3 months', price: '₹99', per: '₹33 a month', badge: 'Save 33%' }}
-                  />{' '}
-                  <PlanCard
-                    slug="fragmio-pro-6m"
-                    className="plan pop"
-                    buttonClass="btn"
-                    fallback={{ name: '6 months', price: '₹179', per: '₹30 a month', badge: 'Save 39%' }}
-                  />{' '}
-                  <PlanCard
-                    slug="fragmio-pro-life"
-                    className="plan"
-                    buttonClass="btn ghost"
-                    fallback={{ name: 'Lifetime', price: '₹499', per: 'pay once, every future update', badge: 'Best value' }}
-                  />{' '}
-                </>
+                <p className="muted center">Loading the plans…</p>
               </PlanList>{' '}
             </div>{' '}
             <div className="pro-all">
               <h3>Every Pro plan includes</h3>
-              <ProIncludes
-                fallback={[
-                  'Auto clips: AI finds the best moments, up to 20 at a time',
-                  'AI captions and auto-sync, offline, in English, Hindi and Hinglish',
-                  '4K export',
-                  'Unlimited clips on the timeline and in one export',
-                  'Unlimited saved styles, templates, frames and outros',
-                  'Use on 1 PC, move it any time by activating on another',
-                  'Needs internet once to activate'
-                ]}
-              />
+              <ProIncludes fallback={[]} />
             </div>{' '}
             <p className="center muted small">
               Prices in Indian rupees. Payments are handled securely by{' '}

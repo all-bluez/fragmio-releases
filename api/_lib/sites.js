@@ -1,6 +1,8 @@
 // Web addresses and email senders, all set in the admin (the same file is in the hub, the admin and app websites):
 //   Settings → Site addresses   the hub and the admin (Main and Fallback), and "Use fallback for links"
-//   Settings → Email            the hub's sender address and where replies go
+//   Settings → Email            the hub's sender address
+//   Profile → Contact email     where replies go (the Reply button on every email), the same address as on the
+//                               Contact pages
 //   Apps → each app             the app's website (Main and Fallback) and the address its own emails come from
 //   Portfolio                   the portfolio's website (Main and Fallback)
 //   Profile                     your initials and studio, for how emails sign off
@@ -88,7 +90,9 @@ async function all() {
     portfolio,
     apps,
     useFallback: !!s.use_fallback,
-    email: { from: mailbox(e.from) || mailbox(process.env.MAIL_FROM), replyTo: mailbox(e.reply_to) },
+    // Replies go to your contact email (Admin → Profile), the address on the Contact pages; the old Settings box
+    // counts only while that's empty.
+    email: { from: mailbox(e.from) || mailbox(process.env.MAIL_FROM), replyTo: mailbox((c.profile || {}).contact_email) || mailbox(e.reply_to) },
   };
 }
 
@@ -102,7 +106,7 @@ async function link(which, slug) {
 
 /**
  * Who an email comes from. Payments and books come from the hub; an app's own emails (its Pro codes, its invites)
- * come from the app's address when one is set. Replies go to the address in Settings → Email (empty = your inbox).
+ * come from the app's address when one is set. Replies go to your contact email in Profile (empty = your inbox).
  */
 async function sender(slug) {
   const a = await all();
