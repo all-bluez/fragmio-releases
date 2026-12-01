@@ -156,6 +156,7 @@ export function Layout({ children }: { children: ReactNode }): JSX.Element {
                 All releases
               </a>
               <a href="/#features">Features</a>
+              {site.showPricing && <a href="/pricing">Pricing</a>}
             </div>
             <div>
               <h4>Help</h4>
@@ -163,7 +164,7 @@ export function Layout({ children }: { children: ReactNode }): JSX.Element {
               <a href="/feedback?type=problem">Report a problem</a>
               <a href="/#faq">FAQ</a>
               {footerPages.length ? (
-                footerPages.map((p) => (
+                footerPages.filter((p) => p.path !== 'contact').map((p) => (
                   <a key={p.path} href={'/' + p.path}>
                     {p.title.replace(/\s+(policy|of use)$/i, '')}
                   </a>
@@ -175,7 +176,7 @@ export function Layout({ children }: { children: ReactNode }): JSX.Element {
             <div>
               <h4>ZAK</h4>
               {site.showSupport && <a href="/support">Support the maker</a>}
-              <a href={hubData()?.owner.email ? `mailto:${hubData()!.owner.email}` : `${site.hubUrl}/contact`}>Contact</a>
+              <a href={footerPages.some((p) => p.path === 'contact') ? '/contact' : hubData()?.owner.email ? `mailto:${hubData()!.owner.email}` : '/feedback'}>Contact</a>
               <a href={site.hubUrl}>More apps by allbluez.</a>
               <a href="https://github.com/zeeshan-ahmad-khan" target="_blank" rel="noopener">
                 GitHub

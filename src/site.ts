@@ -52,12 +52,15 @@ export const site = {
   get hubUrl(): string {
     return hubLink()
   },
-  // Payments happen on the hub's Pay page, drawn in Fragmio's colours.
-  get buyProUrl(): string {
-    return hubData()?.hub.pay || `${hubLink()}/pay?app=fragmio`
+  // Fragmio Pro is bought here, on this website (/buy), with Fragmio's own Razorpay account.
+  buyProUrl: '/buy',
+  // Your tips link (Admin → Profile), shown on the Support page; '' when there's none.
+  get tipsUrl(): string {
+    return hubData()?.tips || ''
   },
-  get supportUrl(): string {
-    return hubData()?.hub.support || `${hubLink()}/pay?app=support`
+  // Whether the Buy page can take payments yet (Fragmio's Razorpay keys are set).
+  get selling(): boolean {
+    return !!hubData()?.selling
   },
   // Your portfolio (Admin → Portfolio); the hub until it's known.
   get portfolioUrl(): string {
@@ -68,10 +71,10 @@ export const site = {
   tutorials: c.tutorials ?? []
 }
 
-/** "Buy now" for a plan: the hub's Pay page with that plan chosen (stable), or Get access during the beta. */
+/** "Buy now" for a plan: this website's Buy page with that plan chosen (stable), or Get access during the beta. */
 export function buyLink(plan: string): { href: string; label: string } {
   if (!site.stable) return { href: '/download#access', label: 'Free in the beta' }
-  return { href: `${site.buyProUrl}&plan=${encodeURIComponent(plan)}`, label: 'Buy now' }
+  return { href: `/buy?plan=${encodeURIComponent(plan)}`, label: 'Buy now' }
 }
 
 /** One page view for the hub's Analytics: no cookies, nothing about the visitor (see api/hit.js). */

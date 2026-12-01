@@ -7,12 +7,14 @@ import { Changelog } from './pages/Changelog'
 import { Doc } from './pages/Doc'
 import { Home } from './pages/Home'
 import { Support } from './pages/Support'
+import { Buy } from './pages/Buy'
+import { Pricing } from './pages/Pricing'
 import { Router, usePlace } from './router'
 import { useHubApp } from './hub'
 import { countView } from './site'
 import './styles.css'
 
-const PAGES: Record<string, () => JSX.Element> = { '/': Home, '/download': Download, '/feedback': Feedback, '/support': Support, '/changelog': Changelog }
+const PAGES: Record<string, () => JSX.Element> = { '/': Home, '/download': Download, '/feedback': Feedback, '/support': Support, '/changelog': Changelog, '/buy': Buy, '/pricing': Pricing }
 
 function NotFound(): JSX.Element {
   return (

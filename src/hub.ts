@@ -24,8 +24,12 @@ export type HubApp = {
   pages: HubPage[]
   switches: { pricing?: boolean; invite?: boolean; support?: boolean; downloads?: boolean }
   products: HubProduct[]
-  owner: { name?: string; studio?: string; email?: string; phone?: string }
-  hub: { url?: string; pay?: string; support?: string; terms?: string; privacy?: string; refunds?: string; contact?: string }
+  owner: { name?: string; studio?: string; email?: string; phone?: string; address?: string }
+  hub: { url?: string }
+  // True once Fragmio's own Razorpay keys are set (in the hub's Vercel settings): the Buy page then takes payments.
+  selling?: boolean
+  // Your tips link (Admin → Profile), shown on the Support page while Support is on (Admin → Apps → Fragmio).
+  tips?: string
   // Your portfolio's address (Admin → Portfolio), for the footer.
   portfolio?: string
 }
@@ -72,7 +76,7 @@ export const addresses = (): Addresses | null => addr
 export const linkOf = (p: Pair | null | undefined): string => (p ? ((addr?.use_fallback ? p.fallback : p.main) || p.main || '').replace(/\/+$/, '') : '')
 
 /** fetch(hub + path): the hub's main address, or its fallback (then the built-in) when that doesn't answer. */
-export async function hubFetch(path: string): Promise<Response> {
+export async function hubFetch(path: string, init: RequestInit = {}): Promise<Response> {
   await loadAddr()
   const list = [addr?.hub.main, addr?.hub.fallback, BUILT_IN_HUB].filter(isHttps).map((u) => u.replace(/\/+$/, ''))
   let last: unknown = null
@@ -80,7 +84,7 @@ export async function hubFetch(path: string): Promise<Response> {
     const stop = new AbortController()
     const timer = setTimeout(() => stop.abort(), 7000)
     try {
-      const r = await fetch(base + path, { signal: stop.signal })
+      const r = await fetch(base + path, { ...init, signal: stop.signal })
       if (r.status < 500) return r
       last = new Error(`${base} answered ${r.status}`)
     } catch (e) {
@@ -121,7 +125,9 @@ function load(): Promise<void> {
         switches: d.switches ?? {},
         products: d.products ?? [],
         owner: d.owner ?? {},
-        hub: d.hub ?? {}
+        hub: d.hub ?? {},
+        selling: !!d.selling,
+        tips: d.tips || ''
       }
       try {
         localStorage.setItem(KEY, JSON.stringify(data))

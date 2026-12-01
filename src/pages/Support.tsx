@@ -1,51 +1,41 @@
-// Support the maker: the hub's Pay page (UPI, card, netbanking, wallets through Razorpay), in Fragmio's colours.
+// Support the maker: your tips link (Admin → Profile → Tips link), shown while Support is on (Admin → Apps → Fragmio).
+// Tips go through that outside service; Fragmio's website itself only sells Fragmio Pro.
 import type { JSX } from 'react'
 import { usePageMeta } from '../router'
 import { site } from '../site'
 
-const AMOUNTS = [49, 99, 199, 499]
-
 export function Support(): JSX.Element {
-  usePageMeta('Support Fragmio', 'Support the maker of Fragmio with UPI, card or netbanking.')
+  usePageMeta('Support Fragmio', 'Ways to support the maker of Fragmio.')
+  const tips = site.showSupport ? site.tipsUrl : ''
   return (
     <section className="page w">
       <h1>Support Fragmio</h1>
-      <p className="lead">Hi, I&apos;m ZAK. I build Fragmio on my own. If it saves you time, a small contribution helps me keep it going and make it better.</p>
+      <p className="lead">Hi, I&apos;m ZAK. I build Fragmio on my own. If it saves you time, here&apos;s how you can help me keep it going and make it better.</p>
       <div className="two">
-        <div className="panel support-pay">
-          <h2 style={{ fontSize: '20px' }}>Pay any amount</h2>
-          <p className="muted" style={{ margin: '4px 0 16px' }}>
-            UPI, cards, netbanking or wallets, on a secure page by Razorpay. You get a receipt by email.
-          </p>
-          <div className="amounts">
-            {AMOUNTS.map((a) => (
-              <a key={a} className="btn ghost" href={`${site.supportUrl}&amount=${a}`}>
-                ₹{a}
-              </a>
-            ))}
+        {tips && (
+          <div className="panel support-pay">
+            <h2 style={{ fontSize: '20px' }}>Leave a tip</h2>
+            <p className="muted" style={{ margin: '4px 0 16px' }}>
+              Any amount, on a separate tips page. It&apos;s a thank-you, not a purchase.
+            </p>
+            <a className="btn" href={tips} target="_blank" rel="noopener">
+              Leave a tip ↗
+            </a>
           </div>
-          <a className="btn" href={site.supportUrl}>
-            Support Fragmio
-          </a>
-          <p className="muted small" style={{ marginTop: '14px' }}>
-            Payments are handled by{' '}
-            <a href={site.hubUrl} style={{ color: 'var(--a)' }}>
-              allbluez.
-            </a>
-            , Fragmio&apos;s maker.{' '}
-            <a href={`${site.hubUrl}/refunds`} style={{ color: 'var(--a)' }}>
-              Refunds
-            </a>
-          </p>
-        </div>
+        )}
         <div className="stack">
           <div className="note">
-            Can&apos;t pay? That&apos;s fine. <b>Sharing Fragmio</b> with a friend or{' '}
+            <b>Share Fragmio</b> with a friend who makes videos, or{' '}
             <a href="/feedback" style={{ color: 'var(--a)' }}>
-              sending feedback
-            </a>{' '}
-            helps just as much.
+              send feedback
+            </a>
+            . It helps just as much.
           </div>
+          {site.stable && site.showPricing && site.selling && (
+            <div className="note">
+              Need more? <a href="/pricing">Fragmio Pro</a> adds Auto clips, AI captions and 4K export.
+            </div>
+          )}
         </div>
       </div>
     </section>
