@@ -26,10 +26,73 @@ export type HubApp = {
   products: HubProduct[]
   owner: { name?: string; studio?: string; email?: string; phone?: string }
   hub: { url?: string; pay?: string; support?: string; terms?: string; privacy?: string; refunds?: string; contact?: string }
+  // Your portfolio's address (Admin → Portfolio), for the footer.
+  portfolio?: string
+}
+
+// ── Where the hub is ──
+// Set in the admin (Settings → Site addresses: the hub's Main and Fallback). This website's own server tells the
+// pages (/api/addresses); the pages then use the hub's main address, or its fallback whenever the main doesn't answer.
+// The built-in .vercel.app address is only for the very first visit before anything has answered.
+type Pair = { main: string; fallback: string }
+export type Addresses = { hub: Pair; site: Pair | null; portfolio: Pair | null; use_fallback?: boolean }
+const BUILT_IN_HUB = 'https://allbluez-hub.vercel.app'
+const ADDR_KEY = 'fr-addr'
+const isHttps = (u: unknown): u is string => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u)
+
+function keptAddr(): Addresses | null {
+  try {
+    const x = JSON.parse(localStorage.getItem(ADDR_KEY) || 'null') as Addresses | null
+    return x && x.hub && isHttps(x.hub.main) ? x : null
+  } catch {
+    return null
+  }
+}
+let addr: Addresses | null = keptAddr()
+function keepAddr(a: unknown): void {
+  const x = a as Addresses | null
+  if (!x || !x.hub || !isHttps(x.hub.main)) return
+  addr = x
+  try {
+    localStorage.setItem(ADDR_KEY, JSON.stringify(x))
+  } catch {
+    /* not kept */
+  }
+}
+let addrLoading: Promise<void> | null = null
+const loadAddr = (): Promise<void> =>
+  (addrLoading ??= fetch('/api/addresses', { cache: 'no-store' })
+    .then((r) => r.json())
+    .then((d: { ok?: boolean } & Addresses) => (d.ok ? keepAddr(d) : undefined))
+    .catch(() => undefined))
+
+/** The addresses from the admin (null until this website's server first answers on this browser). */
+export const addresses = (): Addresses | null => addr
+/** A Main/Fallback pair → the address for links (the fallback while "Use fallback for links" is on). */
+export const linkOf = (p: Pair | null | undefined): string => (p ? ((addr?.use_fallback ? p.fallback : p.main) || p.main || '').replace(/\/+$/, '') : '')
+
+/** fetch(hub + path): the hub's main address, or its fallback (then the built-in) when that doesn't answer. */
+export async function hubFetch(path: string): Promise<Response> {
+  await loadAddr()
+  const list = [addr?.hub.main, addr?.hub.fallback, BUILT_IN_HUB].filter(isHttps).map((u) => u.replace(/\/+$/, ''))
+  let last: unknown = null
+  for (const base of list.filter((u, i) => list.indexOf(u) === i)) {
+    const stop = new AbortController()
+    const timer = setTimeout(() => stop.abort(), 7000)
+    try {
+      const r = await fetch(base + path, { signal: stop.signal })
+      if (r.status < 500) return r
+      last = new Error(`${base} answered ${r.status}`)
+    } catch (e) {
+      last = e
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+  throw last ?? new Error('No hub address')
 }
 
 const KEY = 'fr-hub'
-const HUB = ((window.FRAGMIO?.hubUrl ?? '') || 'https://allbluez-hub.vercel.app').replace(/\/+$/, '')
 
 function kept(): HubApp | null {
   try {
@@ -46,11 +109,13 @@ const listeners = new Set<() => void>()
 let loading: Promise<void> | null = null
 
 function load(): Promise<void> {
-  loading ??= fetch(`${HUB}/api/app?slug=fragmio`)
+  loading ??= hubFetch('/api/app?slug=fragmio')
     .then((r) => r.json())
-    .then((d: { ok?: boolean; app?: { assets?: HubApp['assets'] } } & HubApp) => {
+    .then((d: { ok?: boolean; app?: { assets?: HubApp['assets'] }; addresses?: Addresses } & HubApp) => {
       if (!d.ok) return
+      if (d.addresses) keepAddr(d.addresses) // the hub's answer is the newest
       data = {
+        portfolio: d.portfolio || '',
         assets: d.app?.assets ?? {},
         pages: d.pages ?? [],
         switches: d.switches ?? {},

@@ -2,7 +2,7 @@
 // Both are written by the release automation, and each push redeploys the site, so the bundled copy is always current.
 import '../config.js'
 import versionFile from '../version.json'
-import { hubData } from './hub'
+import { addresses, hubData, linkOf } from './hub'
 
 const c = window.FRAGMIO ?? {}
 const v = versionFile as { version?: string; channel?: string; date?: string }
@@ -15,7 +15,9 @@ const pretty = (iso?: string): string | null => {
   const d = new Date(iso + 'T12:00:00')
   return isNaN(d.getTime()) ? null : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
-const hub = (c.hubUrl || 'https://allbluez-hub.vercel.app').replace(/\/+$/, '')
+// The hub's address for links (Admin → Settings → Site addresses), as the hub or this website's server last said.
+// The built-in .vercel.app address is only for the very first visit, before either has answered.
+const hubLink = (): string => (hubData()?.hub.url || linkOf(addresses()?.hub) || 'https://allbluez-hub.vercel.app').replace(/\/+$/, '')
 // The download buttons start the installer itself; GitHub's release page is only the fallback.
 const installer = isVersion(version) && c.installerUrl ? c.installerUrl.replace(/\{v\}/g, version) : ''
 
@@ -47,11 +49,20 @@ export const site = {
   downloadName: 'the newest installer (.exe)',
   latestUrl: c.downloadUrl || 'https://github.com/all-bluez/fragmio-releases/releases/latest',
   releasesUrl: c.releasesUrl || 'https://github.com/all-bluez/fragmio-releases/releases',
-  hubUrl: hub,
+  get hubUrl(): string {
+    return hubLink()
+  },
   // Payments happen on the hub's Pay page, drawn in Fragmio's colours.
-  buyProUrl: `${hub}/pay?app=fragmio`,
-  supportUrl: `${hub}/pay?app=support`,
-  portfolioUrl: 'https://zeeshan-ahmad-khan.vercel.app',
+  get buyProUrl(): string {
+    return hubData()?.hub.pay || `${hubLink()}/pay?app=fragmio`
+  },
+  get supportUrl(): string {
+    return hubData()?.hub.support || `${hubLink()}/pay?app=support`
+  },
+  // Your portfolio (Admin → Portfolio); the hub until it's known.
+  get portfolioUrl(): string {
+    return hubData()?.portfolio || linkOf(addresses()?.portfolio) || hubLink()
+  },
   feedbackFormUrl: c.feedbackFormUrl ?? '',
   youtubeChannel: c.youtubeChannel ?? '',
   tutorials: c.tutorials ?? []
@@ -60,7 +71,7 @@ export const site = {
 /** "Buy now" for a plan: the hub's Pay page with that plan chosen (stable), or Get access during the beta. */
 export function buyLink(plan: string): { href: string; label: string } {
   if (!site.stable) return { href: '/download#access', label: 'Free in the beta' }
-  return { href: `${hub}/pay?app=fragmio&plan=${encodeURIComponent(plan)}`, label: 'Buy now' }
+  return { href: `${site.buyProUrl}&plan=${encodeURIComponent(plan)}`, label: 'Buy now' }
 }
 
 /** One page view for the hub's Analytics: no cookies, nothing about the visitor (see api/hit.js). */

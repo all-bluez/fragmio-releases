@@ -7,6 +7,7 @@
 const db = require("./_lib/db");
 const mail = require("./_lib/mail");
 const tpl = require("./_lib/email");
+const sites = require("./_lib/sites");
 
 const KINDS = { idea: "Idea", problem: "Problem", like: "Something I like" };
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
@@ -101,8 +102,11 @@ module.exports = async function handler(req, res) {
     const about = [version && `Fragmio ${version}${channel ? ` ${channel}` : ""}`, os].filter(Boolean).join(" · ");
     const first = message.replace(/\s+/g, " ").slice(0, 60);
     try {
+      tpl.useSite(await sites.link("app", "fragmio"));
+      const from = await sites.sender("fragmio");
       await mail.send({
         to: owner,
+        fromAddress: from.from,
         replyTo: `${name.replace(/["<>]/g, "")} <${email}>`,
         fromName: "Fragmio feedback",
         subject: `[Fragmio ${KINDS[kind]}] ${first}${message.length > 60 ? "…" : ""}`,

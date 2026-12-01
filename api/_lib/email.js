@@ -8,7 +8,12 @@ const MUTED = "#5f6b76";
 const LINE = "#e7e3ea";
 const SOFT = "#fbf3f7";
 
-const site = () => (process.env.SITE_URL || "https://fragmio.vercel.app").replace(/\/+$/, "");
+// This website's address (Admin → Apps → Fragmio). Set by the code that sends, before building an email: useSite(url).
+let SITE = "https://fragmio.vercel.app";
+const useSite = (url) => {
+  if (/^https:\/\//i.test(String(url || ""))) SITE = String(url).replace(/\/+$/, "");
+};
+const site = () => SITE;
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /** A big, rounded button (works in Outlook too). */
@@ -68,4 +73,4 @@ function layout({ title, preheader, body, footer }) {
 const h1 = (text) => `<h1 class="ink h1" style="margin:0 0 10px;font-size:25px;line-height:1.25;font-weight:800;color:${INK}">${esc(text)}</h1>`;
 const p = (html, extra = "") => `<p class="muted" style="margin:0 0 16px;color:${MUTED};${extra}">${html}</p>`;
 
-module.exports = { layout, button, pill, h1, p, esc, site, colors: { BERRY, VIOLET, INK, MUTED, LINE, SOFT } };
+module.exports = { layout, button, pill, h1, p, esc, site, useSite, colors: { BERRY, VIOLET, INK, MUTED, LINE, SOFT } };

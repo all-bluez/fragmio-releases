@@ -1,13 +1,13 @@
 // Pricing: plans, names, prices, badges and offers come live from the hub (you change them in Admin → Products).
 // The numbers written in the page are shown until the hub answers, or if it can't be reached.
 import { useEffect, useState, type JSX } from 'react'
-import { hubData, useHubApp, type HubProduct } from '../hub'
+import { hubData, hubFetch, useHubApp, type HubProduct } from '../hub'
 import { buyLink, site } from '../site'
 
 type Product = { slug: string; name: string; price_paise: number; months: number | null; badge?: string }
 let loading: Promise<Record<string, Product>> | null = null
 function hubProducts(): Promise<Record<string, Product>> {
-  loading ??= fetch(`${site.hubUrl}/api/public`)
+  loading ??= hubFetch('/api/public')
     .then((r) => r.json())
     .then((d: { ok?: boolean; products?: Product[] }) => Object.fromEntries((d.ok ? (d.products ?? []) : []).map((p) => [p.slug, p])))
     .catch(() => ({}))

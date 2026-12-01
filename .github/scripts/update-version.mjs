@@ -28,11 +28,28 @@ const channel = marked ? marked[1].toLowerCase() : null
 const Label = (c) => c.charAt(0).toUpperCase() + c.slice(1)
 
 const old = existsSync('version.json') ? JSON.parse(readFileSync('version.json', 'utf8')) : {}
+
+// The Download link installed apps open (Help → Check for updates): Fragmio's website as set in the admin
+// (Apps → Fragmio → Website), asked from the hub (its main address, then its .vercel.app one).
+// If the hub can't be reached, the link stays as it was.
+async function downloadLink() {
+  for (const hub of ['https://www.allbluez.in', 'https://allbluez-hub.vercel.app']) {
+    try {
+      const d = await fetch(`${hub}/api/app?slug=fragmio`, { signal: AbortSignal.timeout(10000) }).then((r) => r.json())
+      const url = d && d.ok && d.app ? String(d.app.url || '') : ''
+      if (/^https:\/\/[^\s"'<>]+$/.test(url)) return url.replace(/\/+$/, '') + '/download'
+    } catch {
+      /* try the next address */
+    }
+  }
+  return null
+}
+
 const json = {
   version,
   channel: channel ?? old.channel ?? 'beta',
   date: iso,
-  download: old.download ?? 'https://fragmio.vercel.app/download',
+  download: (await downloadLink()) ?? old.download ?? 'https://fragmio.vercel.app/download',
   notes,
   important: /\[important\]/i.test(body)
 }

@@ -6,12 +6,13 @@
 //   INVITE_PRIVATE_KEY                   the text of ~/.fragmio-keys/invite-ed25519-private.pem
 //   GMAIL_USER, GMAIL_APP_PASSWORD       email for now (or RESEND_API_KEY + MAIL_FROM later)
 //   optional: BETA_DAYS (how long codes work, default 180), NOTIFY_NEW_BETA=1 (email you about each new user),
-//             SITE_URL (default https://fragmio.vercel.app)
+//             (this website's address: Admin → Apps → Fragmio → Website)
 // Until Supabase and the invite key are set, it falls back to emailing the request to you (the old way).
 const db = require("./_lib/db");
 const mail = require("./_lib/mail");
 const invite = require("./_lib/invite");
 const tpl = require("./_lib/email");
+const sites = require("./_lib/sites");
 
 // The plan new people get: the release channel while testing (alpha / beta), free once a stable version is out.
 // version.json is written by the release automation, so this follows the newest release by itself.
@@ -87,10 +88,12 @@ async function fallback(email, makes, res) {
   if (!mail.ready() || !owner) return res.status(503).json({ ok: false, error: "Requests aren't open yet. Please try again later." });
   const last = recent.get(email);
   if (last && Date.now() - last < 86400000) return res.status(200).json({ ok: true, manual: true });
+  const from = await sites.sender("fragmio");
   await mail.send({
     to: owner,
     replyTo: email,
     fromName: "Fragmio website",
+    fromAddress: from.from,
     subject: `Fragmio access request: ${email}`,
     text: [`Email: ${email}`, `Makes: ${makes || "(not given)"}`, "", "Automatic codes are off (Supabase or INVITE_PRIVATE_KEY not set).", "To invite them, run in the Fragmio folder:", `  npm run invite -- "Name" ${email}`, "then reply to this email with the code."].join("\n"),
   });
@@ -145,13 +148,16 @@ module.exports = async function handler(req, res) {
     }
 
     step = "sending the email (check GMAIL_USER and GMAIL_APP_PASSWORD)";
+    // From Fragmio's own address (Admin → Apps → Fragmio); replies go to Settings → Email (empty = your inbox).
+    tpl.useSite(await sites.link("app", "fragmio"));
+    const from = await sites.sender("fragmio");
     const m = codeEmail(row.code, row.expires);
-    await mail.send({ to: email, subject: m.subject, text: m.text, html: m.html, fromName: "Fragmio", replyTo: mail.ownerInbox() || undefined });
+    await mail.send({ to: email, subject: m.subject, text: m.text, html: m.html, fromName: "Fragmio", fromAddress: from.from, replyTo: from.replyTo || mail.ownerInbox() || undefined });
     await db.update("users", `id=eq.${row.id}`, { last_sent_at: now.toISOString(), sent_count: (row.sent_count || 0) + 1 });
 
     if (isNew && process.env.NOTIFY_NEW_BETA === "1" && mail.ownerInbox()) {
       await mail
-        .send({ to: mail.ownerInbox(), fromName: "Fragmio website", subject: `New Fragmio beta user: ${email}`, text: `Email: ${email}\nMakes: ${makes || "(not given)"}\nTheir code was emailed to them automatically.` })
+        .send({ to: mail.ownerInbox(), fromName: "Fragmio website", fromAddress: from.from, subject: `New Fragmio beta user: ${email}`, text: `Email: ${email}\nMakes: ${makes || "(not given)"}\nTheir code was emailed to them automatically.` })
         .catch(() => undefined);
     }
     return res.status(200).json({ ok: true, sent: true });

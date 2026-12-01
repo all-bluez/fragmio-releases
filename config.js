@@ -8,9 +8,8 @@ window.FRAGMIO = {
     "https://github.com/all-bluez/fragmio-releases/releases/latest",
   releasesUrl:
     "https://github.com/all-bluez/fragmio-releases/releases",
-  // The allbluez. hub: pages (Privacy, Terms…), switches and prices come from Admin → Apps → Fragmio,
-  // and payments (Buy Pro, Support) happen on its Pay page in Fragmio's colours.
-  hubUrl: "https://allbluez-hub.vercel.app",
+  // Web addresses (the hub, this website, the portfolio) are set in the admin: Settings → Site addresses,
+  // Apps → Fragmio and Portfolio. Pages, switches and prices come from Admin → Apps → Fragmio.
   // Feedback: a Google Form link (Send → link icon). Empty = the page shows "coming soon".
   feedbackFormUrl: "",
   youtubeChannel: "https://www.youtube.com/@all_blue_z",
