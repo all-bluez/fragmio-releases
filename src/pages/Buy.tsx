@@ -54,7 +54,7 @@ async function pay(product: string, email: string, name: string, say: (s: Say) =
       order_id: o.order,
       amount: o.amount,
       currency: 'INR',
-      name: 'Fragmio',
+      name: String(o.merchant || 'Fragmio'), // Admin → Apps → Fragmio → Name
       description: `Fragmio Pro · ${String(o.description || '')}`,
       prefill: { email, name },
       theme: { color: colour },
