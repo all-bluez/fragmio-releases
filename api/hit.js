@@ -31,7 +31,7 @@ module.exports = async function handler(req, res) {
     let ref = "";
     try {
       const host = new URL(String(b.r || "")).hostname.replace(/^www\./, "");
-      if (host && !host.endsWith("vercel.app") && !host.endsWith("allbluez.com") && !host.endsWith("allbluez.in")) ref = host.slice(0, 80);
+      if (host && !host.endsWith("vercel.app") && !host.endsWith("vercel.com") && !host.endsWith("allbluez.com") && !host.endsWith("allbluez.in")) ref = host.slice(0, 80);
     } catch {
       // no referrer
     }
